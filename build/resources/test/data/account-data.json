@@ -1,0 +1,6 @@
+[ {
+  "accountNumber" : "1234567890"
+}, {
+  "accountNumber" : "9999999999",
+  "status" : "new"
+} ]

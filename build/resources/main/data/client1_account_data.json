@@ -1,0 +1,51 @@
+{
+  "accountNumber": "9876543210",
+  "routingNumber": "021000021",
+  "profile": {
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "jane.doe@example.com",
+    "phone": "+1-555-123-4567",
+    "address": {
+      "street": "123 Main St",
+      "city": "New York",
+      "state": "NY",
+      "zip": "10001"
+    }
+  },
+  "balances": {
+    "available": 1250.75,
+    "current": 1320.00,
+    "currency": "USD"
+  },
+  "transactions": [
+    {
+      "id": "txn1001",
+      "type": "DEPOSIT",
+      "amount": 500.00,
+      "timestamp": "2024-12-01T09:30:00Z",
+      "description": "Paycheck deposit"
+    },
+    {
+      "id": "txn1002",
+      "type": "WITHDRAWAL",
+      "amount": 50.00,
+      "timestamp": "2024-12-02T14:10:00Z",
+      "description": "ATM withdrawal"
+    },
+    {
+      "id": "txn1003",
+      "type": "TRANSFER",
+      "amount": 200.00,
+      "timestamp": "2024-12-05T16:45:00Z",
+      "description": "Transfer to savings"
+    },
+    {
+      "id": "txn1004",
+      "type": "WITHDRAWAL",
+      "amount": 25.50,
+      "timestamp": "2024-12-07T18:30:00Z",
+      "description": "Grocery shopping"
+    }
+  ]
+}

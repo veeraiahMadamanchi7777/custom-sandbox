@@ -1,0 +1,126 @@
+{
+  "endpoints": {
+    "GET-/api/v1/customers/{accountNumber}/{routingNumber}/profile": {
+      "input": {
+        "accountNumber": { "from": ["path"], "paths": ["accountNumber"] },
+        "routingNumber": { "from": ["path"], "paths": ["routingNumber"] },
+        "value1": { "from": ["query"], "paths": ["value1"] },
+        "value2": { "from": ["query"], "paths": ["value2"] },
+        "rtn": { "from": ["body"], "paths": ["bank.rtn"] },
+        "partValue": { "from": ["body"], "paths": ["bank.test.value"] }
+      },
+      "primary": { "format": "accountNumber:routingNumber" },
+      "rules": {
+        "type": "read",
+        "scenario:1": {
+          "find": {
+            "match": [
+              { "field": "accountNumber", "operator": "equals", "value": "021000020" },
+              { "field": "routingNumber", "operator": "equals", "value": "9876543210" }
+            ]
+          },
+          "responseTemplate": {
+            "accountNumber": "$accountNumber",
+            "balance": "200",
+            "id": "#faker:idNumber.valid",
+            "name": "#faker:name.fullName",
+            "email": "#faker:internet.emailAddress",
+            "transactionId": "#regex:[A-Z]{3}-\\d{4}",
+            "accountCode": "#regex:\\d{3}[A-Z]{2}"
+          }
+        }
+      }
+    },
+    "POST-/api/v1/customers/{routingNumber}/{accountNumber}/profile": {
+      "input": {
+        "accountNumber": { "from": ["path"], "paths": ["accountNumber"] },
+        "routingNumber": { "from": ["path"], "paths": ["routingNumber"] },
+        "customerName": { "from": ["body"], "paths": ["customer.name"] },
+        "customerEmail": { "from": ["body"], "paths": ["customer.email"] },
+        "customerPhone": { "from": ["body"], "paths": ["customer.phone"] },
+        "address": { "from": ["body"], "paths": ["customer.address"] },
+        "transactionType": { "from": ["body"], "paths": ["transaction.type"] },
+        "transactionAmount": { "from": ["body"], "paths": ["transaction.amount"] },
+        "requestId": { "from": ["header"], "paths": ["X-Request-ID"] }
+      },
+      "primary": { "format": "accountNumber:routingNumber" },
+      "rules": {
+        "type": "write",
+        "scenario:1": {
+          "find": {
+            "match": [
+              { "field": "accountNumber", "operator": "equals", "value": "021000021" },
+              { "field": "routingNumber", "operator": "equals", "value": "9876543210" }
+            ]
+          },
+          "responseTemplate": {
+            "accountNumber": "$accountNumber",
+            "routingNumber": "$routingNumber",
+            "profileId": "#regex:[A-Z]{2}\\d{6}",
+            "status": "created",
+            "timestamp": "#now:ISO",
+            "transactionReference": "#uuid",
+            "customer": {
+              "name": "$customerName",
+              "email": "$customerEmail",
+              "phone": "$customerPhone",
+              "verificationStatus": "pending"
+            },
+            "transaction": {
+              "type": "$transactionType",
+              "amount": "$transactionAmount",
+              "processingFee": "#calc:$transactionAmount * 0.025+3",
+              "status": "processing"
+            },
+            "finalBalance":"$.transactions" ,
+            "metadata": {
+              "requestId": "$requestId",
+              "ipAddress": "myIp",
+              "userAgent": "veerauserAgent"
+            }
+          }
+        },
+        "scenario:2": {
+          "find": {
+            "match": [
+              { "field": "transactionAmount", "operator": ">", "value": "10000" }
+            ]
+          },
+          "responseTemplate": {
+            "error": "true",
+            "code": "TRANSACTION_LIMIT_EXCEEDED",
+            "message": "Transaction amount exceeds the allowed limit",
+            "requestId": "$requestId",
+            "timestamp": "#now:ISO"
+          },
+          "status": 400
+        },
+        "scenario:3": {
+          "find": {
+            "match": [
+              { "field": "accountNumber", "operator": "equals", "value": "021000022" }
+            ]
+          },
+          "responseTemplate": {
+            "error": "true",
+            "code": "ACCOUNT_RESTRICTED",
+            "message": "This account has restrictions that prevent this operation",
+            "requestId": "$requestId",
+            "timestamp": "#now:ISO"
+          },
+          "status": 403
+        }
+      },
+      "validation": {
+        "required": ["customerName", "customerEmail", "transactionType", "transactionAmount"],
+        "pattern": {
+          "customerEmail": "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$",
+          "customerPhone": "^\\+?[1-9]\\d{1,14}$"
+        },
+        "enum": {
+          "transactionType": ["deposit", "withdrawal", "transfer", "payment"]
+        }
+      }
+    }
+  }
+}

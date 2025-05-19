@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.custom.sandbox.JsonInsertEngineTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2025-05-19T07:35:09.614Z" hostname="Mac-856.lan" time="0.021">
+  <properties/>
+  <testcase name="testInsertTopLevelObject()" classname="com.custom.sandbox.JsonInsertEngineTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,60 @@
+{
+  "endpoints": {
+    "GET-/api/v1/customers/{accountNumber}/{routingNumber}/profile": {
+      "input": {
+        "accountNumber": { "from": ["path"], "paths": ["accountNumber"] },
+        "routingNumber": { "from": ["path"], "paths": ["routingNumber"] },
+        "value1": { "from": ["query"], "paths": ["value1"] },
+        "value2": { "from": ["query"], "paths": ["value2"] },
+        "rtn": { "from": ["body"], "paths": ["bank.rtn"] },
+        "partValue": { "from": ["body"], "paths": ["bank.test.value"] }
+      },
+      "primary": { "format": "accountNumber:routingNumber" },
+      "rules": {
+        "type": "read",
+        "scenario:1": {
+          "find": {
+            "match": [
+              { "field": "accountNumber", "operator": "equals", "value": "021000020" },
+              { "field": "routingNumber", "operator": "equals", "value": "9876543210" }
+
+            ]
+          },
+          "responseTemplate": {
+            "accountNumber": "$accountNumber",
+            "balance": "200",
+            "id": "#faker:idNumber.valid",
+            "name": "#faker:name.fullName",
+            "email": "#faker:internet.emailAddress",
+            "transactionId": "#regex:[A-Z]{3}-\\d{4}",
+            "accountCode": "#regex:\\d{3}[A-Z]{2}"
+          }
+        }
+      }
+    },
+    "GET-/api/v1/customers/{routingNumber}/{accountNumber}/profiletest": {
+      "input": {
+        "accountNumber": { "from": ["path"], "paths": ["accountNumber"] },
+        "routingNumber": { "from": ["path"], "paths": ["routingNumber"] }
+      },
+      "primary": { "format": "accountNumber:routingNumber" },
+      "rules": {
+        "type": "read",
+        "scenario:1": {
+          "find": {
+            "match": [
+              { "field": "accountNumber", "operator": "equals", "value": "021000021" },
+              { "field": "routingNumber", "operator": "equals", "value": "9876543210" }
+            ]
+          },
+          "responseTemplate": {
+            "accountNumber": "$.accountNumber",
+            "routingNumber": "$.routingNumber",
+            "profile": "$.profile",
+            "static": "Hello"
+          }
+        }
+      }
+    }
+  }
+}
